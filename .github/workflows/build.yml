@@ -1,0 +1,159 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT_CPP_COMMIT: 7d69bf214ce5f4bd2a75ce9047f606bdd536e679
+  NDK_VERSION: 29.0.14206865
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.1.0" "platform-tools" "ndk;$NDK_VERSION"
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+
+      - name: Godot and godot-cpp
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
+          curl -fsSLO $base/Godot_v$GODOT_VERSION-stable_linux.x86_64.zip
+          unzip -q Godot_v$GODOT_VERSION-stable_linux.x86_64.zip -d "$RUNNER_TEMP/godot"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v$GODOT_VERSION-stable_linux.x86_64" >> "$GITHUB_ENV"
+          git clone https://github.com/godotengine/godot-cpp "$RUNNER_TEMP/godot-cpp"
+          git -C "$RUNNER_TEMP/godot-cpp" checkout $GODOT_CPP_COMMIT
+
+      - name: Godot export templates
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
+          curl -fsSL -o templates.tpz $base/Godot_v$GODOT_VERSION-stable_export_templates.tpz
+          dir="$HOME/.local/share/godot/export_templates/$GODOT_VERSION.stable"
+          mkdir -p "$dir"
+          unzip -q templates.tpz 'templates/android_*' 'templates/version.txt' -d tpl
+          mv tpl/templates/* "$dir/"
+          rm -rf templates.tpz tpl
+
+      - name: Native library (arm64)
+        run: |
+          "$GODOT" --headless --dump-extension-api
+          for kind in debug release; do
+            cmake -S android/native -B build/$kind -G Ninja \
+              -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/$NDK_VERSION/build/cmake/android.toolchain.cmake" \
+              -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_static \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DGODOT_CPP_DIR="$RUNNER_TEMP/godot-cpp" \
+              -DGODOTCPP_CUSTOM_API_FILE="$PWD/extension_api.json" \
+              -DGODOTCPP_TARGET=template_$kind
+            cmake --build build/$kind
+            mkdir -p addons/cardboard/bin/$kind
+            cp build/$kind/libgodot_cardboard.so addons/cardboard/bin/$kind/
+            "$ANDROID_HOME/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" \
+              --strip-unneeded addons/cardboard/bin/$kind/libgodot_cardboard.so
+          done
+
+      - name: Java library (AAR)
+        run: |
+          gradle -p android :plugin:assembleDebug :plugin:assembleRelease
+          cp android/plugin/build/outputs/aar/godot-cardboard-debug.aar addons/cardboard/bin/
+          cp android/plugin/build/outputs/aar/godot-cardboard-release.aar addons/cardboard/bin/
+
+      - name: Package the addon
+        run: |
+          mkdir -p dist
+          zip -qr dist/godot-cardboard-addon.zip addons/cardboard LICENSE documentation
+
+      - name: Export the demo APK
+        run: |
+          mkdir -p demo/addons && cp -r addons/cardboard demo/addons/
+          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          SETTINGS
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$RUNNER_TEMP/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          "$GODOT" --headless --path demo --import || true
+          mkdir -p demo/build
+          "$GODOT" --headless --path demo --install-android-build-template \
+            --export-debug Android build/cardboard-demo.apk 2>&1 | tee export.log
+          test -f demo/build/cardboard-demo.apk
+
+      - name: Check the APK content
+        run: |
+          apk=demo/build/cardboard-demo.apk
+          unzip -l $apk | grep 'lib/arm64-v8a/libgodot_cardboard.so'
+          "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump xmltree --file AndroidManifest.xml $apk > manifest.txt
+          grep -q 'org.godotengine.plugin.v2.GodotCardboard' manifest.txt
+          grep -q 'com.google.cardboard.sdk.QrCodeCaptureActivity' manifest.txt
+          cp $apk dist/
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-cardboard
+          path: |
+            dist/
+            export.log
+            manifest.txt
+
+  desktop-test:
+    # Runs the addon and the real SDK distortion code on a desktop OpenGL ES.
+    # It says nothing about the phone.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build xvfb libgles-dev libegl-dev libegl1 libgl1-mesa-dri \
+            libxcursor1 libxinerama1 libxrandr2 libxi6
+      - name: Godot and godot-cpp
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
+          curl -fsSLO $base/Godot_v$GODOT_VERSION-stable_linux.x86_64.zip
+          unzip -q Godot_v$GODOT_VERSION-stable_linux.x86_64.zip -d "$RUNNER_TEMP/godot"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v$GODOT_VERSION-stable_linux.x86_64" >> "$GITHUB_ENV"
+          git clone https://github.com/godotengine/godot-cpp "$RUNNER_TEMP/godot-cpp"
+          git -C "$RUNNER_TEMP/godot-cpp" checkout $GODOT_CPP_COMMIT
+      - name: Build and run
+        run: |
+          "$GODOT" --headless --dump-extension-api
+          cmake -S android/native -B build/host -G Ninja -DGCB_HOST_TEST=ON -DCMAKE_BUILD_TYPE=Release \
+            -DGODOT_CPP_DIR="$RUNNER_TEMP/godot-cpp" -DGODOTCPP_CUSTOM_API_FILE="$PWD/extension_api.json" \
+            -DGODOTCPP_TARGET=template_debug
+          cmake --build build/host
+          mkdir -p test-output
+          LIB="$PWD/build/host/libgodot_cardboard.so" OUT="$PWD/test-output" sh tests/host/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-test-images
+          path: test-output/

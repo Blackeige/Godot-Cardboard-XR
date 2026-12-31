@@ -1,0 +1,9 @@
+.godot/
+build/
+/demo/addons/
+/demo/android/
+/addons/cardboard/bin/*
+!/addons/cardboard/bin/.gdkeep
+/android/.gradle/
+/android/plugin/build/
+*.import

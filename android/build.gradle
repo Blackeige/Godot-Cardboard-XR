@@ -1,0 +1,5 @@
+plugins {
+    // Same Android Gradle Plugin as Godot 4.7.2's export template.
+    id 'com.android.library' version '8.6.1' apply false
+    id 'com.google.protobuf' version '0.9.4' apply false
+}

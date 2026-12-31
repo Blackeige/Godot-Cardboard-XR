@@ -1,0 +1,54 @@
+// Java half of the plugin (AAR). The native library is built by
+// android/native/CMakeLists.txt and shipped through cardboard.gdextension.
+plugins {
+    id 'com.android.library'
+    id 'com.google.protobuf'
+}
+
+def sdk = '../native/third_party/cardboard/sdk'
+
+base.archivesName = 'godot-cardboard'
+
+android {
+    // Must stay the SDK's namespace: its classes import com.google.cardboard.sdk.R.
+    namespace 'com.google.cardboard.sdk'
+    compileSdk 36
+    defaultConfig {
+        minSdk 26
+        consumerProguardFiles "$sdk/proguard-rules.pro", 'proguard-plugin.pro'
+    }
+    sourceSets {
+        main {
+            java.srcDirs += [
+                "$sdk/qrcode/android/java",
+                "$sdk/device_params/android/java",
+                "$sdk/screen_params/android/java",
+                "$sdk/java_utils/android/java",
+            ]
+            res.srcDirs += ["$sdk/qrcode/android/res"]
+            proto.srcDirs = ['../native/third_party/cardboard/proto']
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+protobuf {
+    protoc { artifact = 'com.google.protobuf:protoc:3.19.4' }
+    generateProtoTasks {
+        all().each { task ->
+            task.builtins { java { option 'lite' } }
+        }
+    }
+}
+
+dependencies {
+    compileOnly 'org.godotengine:godot:4.7.2.stable'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.gms:play-services-vision:20.1.3'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'com.google.protobuf:protobuf-javalite:3.19.4'
+    implementation 'org.jspecify:jspecify:1.0.0'
+}
