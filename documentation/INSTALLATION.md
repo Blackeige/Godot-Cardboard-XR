@@ -4,7 +4,7 @@
 
 1. Sur GitHub, ouvrez la page **Releases** du dépôt.
 2. Téléchargez `cardboard-demo.apk` (les préversions n'ont pas été testées sur téléphone).
-3. Décompressez-le et installez `cardboard-demo.apk` sur le téléphone (autorisez l'installation depuis cette source).
+3. Ouvrez le fichier sur le téléphone pour l'installer (autorisez l'installation depuis cette source).
 
 Chaque compilation signe l'APK avec une nouvelle clé de test : désinstallez l'ancienne version avant d'installer la nouvelle.
 
