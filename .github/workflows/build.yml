@@ -186,7 +186,7 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_${kind}_PASSWORD=android" >> "$GITHUB_ENV"
           done
       - name: Use the addon zip in a new project
-        run: bash tests/reuse/check.sh godot-cardboard-addon.zip
+        run: bash tests/reuse/check.sh dist/godot-cardboard-addon.zip
 
   # Installs the very APK that would be released on an Android 13 emulator.
   emulator-test:
@@ -211,7 +211,7 @@ jobs:
           profile: pixel_5
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash tests/android/emulator.sh cardboard-demo.apk
+          script: bash tests/android/emulator.sh dist/cardboard-demo.apk
 
   # A tag v* prepares a DRAFT pre-release with the verified files. It is
   # published by hand after reading the check results.
@@ -231,11 +231,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          (cd files && sha256sum cardboard-demo.apk godot-cardboard-addon.zip)
+          (cd files/dist && sha256sum cardboard-demo.apk godot-cardboard-addon.zip)
           gh release create "$GITHUB_REF_NAME" --draft --prerelease --verify-tag \
             --title "$GITHUB_REF_NAME : préversion NON TESTÉE sur téléphone" \
             --notes-file documentation/NOTES_DE_VERSION.md \
-            files/cardboard-demo.apk files/godot-cardboard-addon.zip
+            files/dist/cardboard-demo.apk files/dist/godot-cardboard-addon.zip
 
   desktop-test:
     # Runs the addon and the real SDK distortion code on a desktop OpenGL ES.
