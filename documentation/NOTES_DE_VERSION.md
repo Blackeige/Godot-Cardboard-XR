@@ -30,7 +30,7 @@ Détails : `addons/cardboard/documentation/INSTALLATION.md` et `API.md`.
 ## Ce qui a été vérifié
 
 - Sur PC : rendu des deux yeux, distorsion du SDK, entrée et sortie de VR, signaux (parties Android remplacées par des substituts).
-- Sur les serveurs GitHub : compilation, contenu et signature de l'APK, export debug et release d'un projet neuf avec le plugin, installation sur un Android 13 émulé.
+- Sur les serveurs GitHub : compilation, contenu et signature de l'APK, export debug et release d'un projet neuf avec le plugin, installation sur un Android 11 émulé (x86_64 avec traduction ARM64).
 
 ## Ce qui n'a PAS été vérifié
 

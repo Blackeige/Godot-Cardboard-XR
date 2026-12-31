@@ -188,7 +188,7 @@ jobs:
       - name: Use the addon zip in a new project
         run: bash tests/reuse/check.sh dist/godot-cardboard-addon.zip
 
-  # Installs the very APK that would be released on an Android 13 emulator.
+  # Installs the very APK that would be released on an emulator. API 30: its x86_64 image translates arm64.
   emulator-test:
     needs: android
     runs-on: ubuntu-24.04
@@ -205,7 +205,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y imagemagick
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: 30
           target: google_apis
           arch: x86_64
           profile: pixel_5
