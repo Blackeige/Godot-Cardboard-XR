@@ -113,6 +113,20 @@ jobs:
           "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump xmltree --file AndroidManifest.xml $apk > manifest.txt
           grep -q 'org.godotengine.plugin.v2.GodotCardboard' manifest.txt
           grep -q 'com.google.cardboard.sdk.QrCodeCaptureActivity' manifest.txt
+          # Without these the XR class is not registered or the plugin cannot start.
+          unzip -p $apk assets/.godot/extension_list.cfg | grep 'addons/cardboard/cardboard.gdextension'
+          unzip -l $apk | grep 'assets/addons/cardboard/cardboard.gdextension'
+          mkdir -p dexcheck && unzip -q -o $apk 'classes*.dex' -d dexcheck
+          for class in org/godotcardboard/GodotCardboardPlugin com/google/cardboard/sdk/QrCodeCaptureActivity \
+                       com/google/cardboard/sdk/screenparams/ScreenParamsUtils \
+                       com/google/cardboard/sdk/deviceparams/DeviceParamsUtils com/google/cardboard/proto/CardboardDevice; do
+            grep -q "L$class" dexcheck/*.dex || { echo "missing class $class"; exit 1; }
+          done
+          "$ANDROID_HOME/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" -D --defined-only \
+            addons/cardboard/bin/debug/libgodot_cardboard.so > symbols.txt
+          grep -q 'Java_org_godotcardboard_GodotCardboardPlugin_nativeInit' symbols.txt
+          grep -q 'godot_cardboard_init' symbols.txt
+          echo "APK checks passed"
           cp $apk dist/
 
       - uses: actions/upload-artifact@v4
