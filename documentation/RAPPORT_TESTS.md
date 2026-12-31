@@ -9,7 +9,7 @@
 - Aucune image en échec ; état 3D du projet restauré.
 - Signaux : bouton (appui et maintien), perte et reprise du suivi (simulées), bouton fermer.
 
-La démo se lance sur PC sans erreur de script (menu seulement).
+La démo se lance sur PC sans erreur de script (menu seulement). L'APK compile et son contenu est vérifié, mais il n'a été lancé sur aucun appareil Android.
 
 ## À faire sur le Redmi 9T — rien n'est validé
 
