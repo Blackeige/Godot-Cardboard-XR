@@ -4,6 +4,7 @@
 # Needs: GODOT, ANDROID_HOME, export templates, editor settings, keystores.
 set -e
 ZIP=$(realpath "$1")
+if [ -n "$2" ]; then set -- "$1" "$(realpath -m "$2")"; fi
 W=$(mktemp -d)
 cd "$W"
 unzip -q "$ZIP"
@@ -68,3 +69,18 @@ for kind in debug release; do
   "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify build/$kind.apk
   echo "CHECK reuse export $kind: OK"
 done
+
+# Control for the emulator: the same kind of app WITHOUT the plugin.
+if [ -n "$2" ]; then
+  mkdir -p "$2"
+  cp build/debug.apk "$2/avec-plugin.apk"
+  rm -rf addons .godot build/*.apk
+  sed -i '/^\[autoload\]/,+1d; /^\[editor_plugins\]/,+1d' project.godot
+  printf 'extends Node3D\n\nfunc _ready() -> void:\n\tvar l := Label.new()\n\tl.text = "temoin"\n\tadd_child(l)\n' > main.gd
+  sed -i 's|org.example.reuse|org.example.temoin|' export_presets.cfg
+  "$GODOT" --headless --path . --import || true
+  "$GODOT" --headless --path . --install-android-build-template --export-debug Android build/temoin.apk > temoin.log 2>&1 || true
+  test -f build/temoin.apk || { cat temoin.log; exit 1; }
+  cp build/temoin.apk "$2/sans-plugin.apk"
+  echo "CHECK control APKs: OK"
+fi

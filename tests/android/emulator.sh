@@ -29,4 +29,17 @@ done
 echo "LOGCAT BEGIN"
 adb logcat -d | grep -E " godot | Godot|Cardboard|cardboard|FATAL|AndroidRuntime|F DEBUG|UnsatisfiedLink" | tail -150
 echo "LOGCAT END"
+
+# Controls: does a Godot app survive here without the plugin, and with it?
+adb shell am force-stop $PKG
+for pair in "sans-plugin org.example.temoin" "avec-plugin org.example.reuse"; do
+  set -- $pair
+  adb install control/$1.apk
+  adb logcat -c
+  adb shell monkey -p $2 -c android.intent.category.LAUNCHER 1
+  sleep 60
+  echo "CHECK control $1 pid: $(adb shell pidof $2)"
+  adb logcat -d | grep -E "Fatal signal|libndk_translation|SceneShaderGLES3|uniforms exceed|libgodot" | cut -c1-200 | sort -k6 -u | head -12 | sed "s/^/CONTROL $1: /"
+  adb shell am force-stop $2
+done
 exit 0
