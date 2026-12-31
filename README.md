@@ -2,7 +2,7 @@
 
 Plugin Google Cardboard pour **Godot 4.7.2**, Android arm64, moteur de rendu **Compatibility** (OpenGL ES 3), avec le SDK Cardboard natif.
 
-> **État : version 0.1.0, démarrage validé sur Redmi 9T, fonctions VR pas encore validées.** Voir [le rapport de tests](documentation/RAPPORT_TESTS.md).
+> **État : version 0.2.0 (panneau éditeur « Cardboard XR », voir [son mode d'emploi](documentation/PANNEAU_EDITEUR.md)). Démarrage de la 0.1.0 validé sur Redmi 9T, fonctions VR pas encore validées.** Voir [le rapport de tests](documentation/RAPPORT_TESTS.md).
 
 - [Installation et APK de démonstration](documentation/INSTALLATION.md)
 - [API GDScript](documentation/API.md)

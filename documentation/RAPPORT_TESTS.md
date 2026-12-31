@@ -43,3 +43,12 @@ La démo écrit un journal `cardboard_test_*.csv` dans Téléchargements (sinon 
 | Archive du plugin dans un projet neuf, export debug et release | Réussi |
 
 L'émulateur ne permet donc de valider aucun comportement à l'exécution. Le plantage au lancement ne s'est pas reproduit sur le Redmi 9T.
+
+## Version 0.2.0 : panneau éditeur
+
+| Vérification (sur PC) | Résultat |
+| --- | --- |
+| `tests/editor/run.sh` : panneau piloté dans un éditeur Godot 4.7.2 (liste, application, annuler/rétablir, activation, création de caméra, réglages) | 21 contrôles réussis |
+| `tests/host/run.sh` : rendu stéréo, y compris via `CardboardRig` (Android simulé) | Tous réussis |
+
+Rien de la 0.2.0 n'a été essayé sur téléphone. La liaison en direct entre le panneau et l'application (débogage à distance) n'a pas été essayée.

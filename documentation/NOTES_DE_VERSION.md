@@ -8,7 +8,14 @@
 | Fichier | Contenu |
 | --- | --- |
 | `cardboard-demo.apk` | Application de test (Android 8.0 ou plus, arm64, signature de débogage) |
+| `cardboard-camera-demo.apk` | Seconde démo : caméra configurée par le nouveau panneau (**jamais lancée sur téléphone**) |
 | `godot-cardboard-addon.zip` | Plugin à décompresser à la racine d'un projet Godot 4.7.2 |
+
+## Nouveau en 0.2.0
+
+Panneau **Cardboard XR** dans l'éditeur : liste des caméras, configuration automatique, activation. Mode d'emploi : `documentation/PANNEAU_EDITEUR.md`. Testé dans l'éditeur sur PC, pas sur téléphone.
+
+Le démarrage validé sur Redmi 9T concerne `cardboard-demo.apk` en version 0.1.0.
 
 ## Installer l'APK
 

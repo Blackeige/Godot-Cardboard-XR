@@ -111,6 +111,12 @@ jobs:
           "$GODOT" --headless --path demo --install-android-build-template \
             --export-debug Android build/cardboard-demo.apk 2>&1 | tee export.log
           test -f demo/build/cardboard-demo.apk
+          # Second demo: camera set up with the editor panel's CardboardRig.
+          mkdir -p demo-camera/addons demo-camera/build && cp -r addons/cardboard demo-camera/addons/
+          "$GODOT" --headless --path demo-camera --import || true
+          "$GODOT" --headless --path demo-camera --install-android-build-template \
+            --export-debug Android build/cardboard-camera-demo.apk 2>&1 | tee export-camera.log
+          test -f demo-camera/build/cardboard-camera-demo.apk
 
       - name: Check the APK content
         run: |
@@ -136,6 +142,11 @@ jobs:
           "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump badging $apk | grep -E "^package|sdkVersion|targetSdkVersion|native-code"
           echo "APK checks passed"
           cp $apk dist/
+          camera=demo-camera/build/cardboard-camera-demo.apk
+          unzip -l $camera | grep 'lib/arm64-v8a/libgodot_cardboard.so'
+          unzip -p $camera assets/.godot/extension_list.cfg | grep 'addons/cardboard/cardboard.gdextension'
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --min-sdk-version 26 $camera
+          cp $camera dist/
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -218,7 +229,7 @@ jobs:
           profile: pixel_5
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash tests/android/emulator.sh dist/cardboard-demo.apk
+          script: bash tests/android/emulator.sh dist/cardboard-demo.apk dist/cardboard-camera-demo.apk
 
   # "Run workflow" on main publishes the pre-release, only if every check
   # above passed on the very files that get attached.
@@ -229,7 +240,7 @@ jobs:
     permissions:
       contents: write
     env:
-      VERSION: v0.1.0-alpha.1
+      VERSION: v0.2.0-alpha.1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -240,11 +251,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          (cd files/dist && sha256sum cardboard-demo.apk godot-cardboard-addon.zip)
+          (cd files/dist && sha256sum cardboard-demo.apk cardboard-camera-demo.apk godot-cardboard-addon.zip)
           gh release create "$VERSION" --prerelease --target "$GITHUB_SHA" \
             --title "$VERSION : préversion, fonctions VR NON VALIDÉES" \
             --notes-file documentation/NOTES_DE_VERSION.md \
-            files/dist/cardboard-demo.apk files/dist/godot-cardboard-addon.zip
+            files/dist/cardboard-demo.apk files/dist/cardboard-camera-demo.apk \
+            files/dist/godot-cardboard-addon.zip
 
   desktop-test:
     # Runs the addon and the real SDK distortion code on a desktop OpenGL ES.
@@ -274,6 +286,8 @@ jobs:
           cmake --build build/host
           mkdir -p test-output
           LIB="$PWD/build/host/libgodot_cardboard.so" OUT="$PWD/test-output" sh tests/host/run.sh
+          # The "Cardboard XR" panel, driven in a real editor.
+          OUT="$PWD/test-output" sh tests/editor/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -8,10 +8,10 @@ if [ -n "$2" ]; then set -- "$1" "$(realpath -m "$2")"; fi
 W=$(mktemp -d)
 cd "$W"
 unzip -q "$ZIP"
-for f in plugin.cfg plugin.gd cardboard.gd export_plugin.gd cardboard.gdextension icons/close.png icons/settings.png \
+for f in plugin.cfg plugin.gd cardboard.gd export_plugin.gd cardboard.gdextension cardboard_rig.gd editor/panel.gd editor/scene_setup.gd editor/debugger.gd icons/close.png icons/settings.png \
   bin/debug/libgodot_cardboard.so bin/release/libgodot_cardboard.so \
   bin/godot-cardboard-debug.aar bin/godot-cardboard-release.aar \
-  LICENSE THIRD_PARTY.md README.md documentation/INSTALLATION.md documentation/API.md \
+  LICENSE THIRD_PARTY.md README.md documentation/INSTALLATION.md documentation/PANNEAU_EDITEUR.md documentation/API.md \
   documentation/RAPPORT_TESTS.md documentation/RAPPORT_COMPILATION.md documentation/NOTES_DE_VERSION.md; do
   test -s "addons/cardboard/$f" || { echo "missing in zip: $f"; exit 1; }
 done

@@ -9,6 +9,11 @@ adb shell getprop ro.product.cpu.abilist
 adb install "$APK"
 adb shell pm path $PKG
 echo "CHECK install: OK"
+if [ -n "$2" ]; then
+  adb install "$2"
+  adb shell pm path org.godotcardboard.camerademo
+  echo "CHECK install camera demo: OK"
+fi
 
 set +e
 adb shell settings put secure immersive_mode_confirmations confirmed

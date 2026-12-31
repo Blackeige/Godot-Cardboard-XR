@@ -1,0 +1,217 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/cardboard/cardboard_rig.gd" id="rig"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.05, 0.07, 0.12, 1)
+
+[sub_resource type="SphereMesh" id="ball"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="BoxMesh" id="tile"]
+size = Vector3(0.9, 0.05, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="red"]
+shading_mode = 0
+albedo_color = Color(1, 0.1, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="green"]
+shading_mode = 0
+albedo_color = Color(0.1, 1, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="blue"]
+shading_mode = 0
+albedo_color = Color(0.1, 0.3, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="yellow"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+shading_mode = 0
+albedo_color = Color(0.35, 0.35, 0.4, 1)
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+current = true
+
+[node name="CardboardRig" type="Node" parent="Camera3D"]
+script = ExtResource("rig")
+
+[node name="Up" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -2.5)
+mesh = SubResource("ball")
+material_override = SubResource("red")
+
+[node name="Down" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -2.5)
+mesh = SubResource("ball")
+material_override = SubResource("green")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.6, -2.5)
+mesh = SubResource("ball")
+material_override = SubResource("blue")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.6, -2.5)
+mesh = SubResource("ball")
+material_override = SubResource("yellow")
+
+[node name="Floor" type="Node3D" parent="."]
+
+[node name="Tile_0_0" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -3)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_0_2" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -1)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_0_4" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 1)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_0_6" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 3)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_1_1" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -2)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_1_3" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_1_5" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 2)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_2_0" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -3)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_2_2" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_2_4" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 1)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_2_6" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 3)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_3_1" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_3_3" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_3_5" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_4_0" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -3)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_4_2" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -1)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_4_4" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_4_6" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 3)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_5_1" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -2)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_5_3" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_5_5" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 2)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_6_0" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -3)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_6_2" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -1)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_6_4" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 1)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Tile_6_6" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 3)
+mesh = SubResource("tile")
+material_override = SubResource("grey")
+
+[node name="Front" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -3)
+billboard = 1
+text = "DEVANT"
+font_size = 96
+
+[node name="Back" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 3)
+billboard = 1
+text = "DERRIÈRE"
+font_size = 96
+
+[node name="LeftText" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.6, 0)
+billboard = 1
+text = "GAUCHE"
+font_size = 96
+
+[node name="RightText" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.6, 0)
+billboard = 1
+text = "DROITE"
+font_size = 96

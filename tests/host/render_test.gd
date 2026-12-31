@@ -125,7 +125,48 @@ func _run() -> void:
 	_check(_seen.get("trigger_pressed", 0) == 3 and _seen.get("trigger_held", 0) == 1, "button signals")
 	_check(_seen.get("tracking_lost", 0) == 2 and _seen.get("tracking_recovered", 0) == 2, "tracking signals")
 	_check(_seen.get("close_pressed", 0) == 1, "close button")
+	await _rig_test()
 	print("RESULT failures=", _failures)
 	Engine.unregister_singleton("GodotCardboard")
 	_fake.free()
 	get_tree().quit(1 if _failures else 0)
+
+## The node the editor panel adds under the chosen camera.
+func _rig_test() -> void:
+	_cb.get_parent().remove_child(_cb)
+	_cb.name = "Cardboard"
+	get_tree().root.add_child(_cb)
+	transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3(5, 1, 0))
+	var camera := Camera3D.new()
+	camera.rotation_degrees.x = -30.0
+	camera.near = 0.2
+	camera.far = 300.0
+	add_child(camera)
+	var before := camera.transform
+	var rig: Node = load("res://addons/cardboard/cardboard_rig.gd").new()
+	rig.render_scale = 0.6
+	camera.add_child(rig)
+	_check(not _cb.is_vr_active(), "rig: no automatic start outside Android")
+	_check(await rig.activate(), "rig: activate")
+	await _frames(30)
+	var anchor: Node3D = _cb.origin_target
+	var level := Basis(Vector3.UP, PI / 2)
+	_check(anchor.global_position.is_equal_approx(Vector3(5, 1, 0)) and anchor.global_basis.is_equal_approx(level),
+		"rig: head at the camera, level, same heading (%s)" % anchor.global_transform)
+	var eye: Camera3D = _cb.get_camera()
+	_check(is_equal_approx(eye.near, 0.2) and is_equal_approx(eye.far, 300.0), "rig: camera near and far copied")
+	_check(is_equal_approx(_cb.render_scale, 0.6), "rig: render scale applied")
+	_layout_ok(_grab("rig"), "rig")
+	_check(camera.transform == before, "rig: camera not modified")
+	position += Vector3(0, 0, 2)
+	await _frames(5)
+	_check(anchor.global_position.is_equal_approx(Vector3(5, 1, 2)), "rig: follows a moving camera")
+	camera.rotation_degrees.x = -90.0
+	await _frames(3)
+	_check(anchor.global_basis.is_equal_approx(level), "rig: heading kept when looking straight down")
+	rig.keep_camera_tilt = true
+	await _frames(3)
+	_check(not anchor.global_basis.is_equal_approx(level), "rig: tilt applied on request")
+	rig.deactivate()
+	await _frames(5)
+	_check(not _cb.is_vr_active() and not get_tree().root.disable_3d, "rig: deactivate")

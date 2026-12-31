@@ -2,6 +2,9 @@
 build/
 /demo/addons/
 /demo/android/
+/demo-camera/addons/
+/demo-camera/android/
+*.uid
 /addons/cardboard/bin/*
 !/addons/cardboard/bin/.gdkeep
 /android/.gradle/

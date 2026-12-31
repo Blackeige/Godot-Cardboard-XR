@@ -65,6 +65,7 @@ var _changed_count := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = 1000 # after the game has moved origin_target
 	set_process(false)
 
 ## Loads the native library and the SDK. Returns false (and emits `error`) if the
