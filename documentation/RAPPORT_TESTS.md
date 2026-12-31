@@ -9,13 +9,15 @@
 - Aucune image en échec ; état 3D du projet restauré.
 - Signaux : bouton (appui et maintien), perte et reprise du suivi (simulées), bouton fermer.
 
-La démo se lance sur PC sans erreur de script (menu seulement). L'APK compile et son contenu est vérifié, mais il n'a été lancé sur aucun appareil Android.
+La démo se lance sur PC sans erreur de script (menu seulement). L'APK compile et son contenu est vérifié, Sur téléphone, seul le démarrage a été validé à ce jour (voir ci-dessous).
 
-## À faire sur le Redmi 9T — rien n'est validé
+## Sur le Redmi 9T
+
+Le 31/12/2026, l'utilisateur a installé l'APK de démonstration sur son Redmi 9T et rapporte que l'application démarre et fonctionne correctement. Le **démarrage est validé**. Les fonctions VR (tests 2 à 12) restent à essayer une par une.
 
 | Test | Réussi si | Résultat |
 | --- | --- | --- |
-| 1. Démarrage | Lancement sans plantage | |
+| 1. Démarrage | Lancement sans plantage | **Réussi** (31/12/2026, rapporté par l'utilisateur) |
 | 2. Deux yeux | Rouge en haut, vert en bas, bleu à gauche, jaune à droite | |
 | 3. Multiview | Aucun message d'erreur sous le compteur | |
 | 4. Cadence | 60 images/s pendant 10 min | |
@@ -40,4 +42,4 @@ La démo écrit un journal `cardboard_test_*.csv` dans Téléchargements (sinon 
 | Témoin : projet neuf avec le plugin | Même échec |
 | Archive du plugin dans un projet neuf, export debug et release | Réussi |
 
-L'émulateur ne permet donc de valider aucun comportement à l'exécution. Aucun essai sur téléphone réel n'a été fait.
+L'émulateur ne permet donc de valider aucun comportement à l'exécution. Le plantage au lancement ne s'est pas reproduit sur le Redmi 9T.

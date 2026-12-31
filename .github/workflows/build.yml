@@ -242,7 +242,7 @@ jobs:
         run: |
           (cd files/dist && sha256sum cardboard-demo.apk godot-cardboard-addon.zip)
           gh release create "$VERSION" --prerelease --target "$GITHUB_SHA" \
-            --title "$VERSION : préversion NON TESTÉE sur Redmi 9T" \
+            --title "$VERSION : préversion, fonctions VR NON VALIDÉES" \
             --notes-file documentation/NOTES_DE_VERSION.md \
             files/dist/cardboard-demo.apk files/dist/godot-cardboard-addon.zip
 

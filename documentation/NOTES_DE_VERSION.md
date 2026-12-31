@@ -1,6 +1,6 @@
 > [!WARNING]
-> **Cette version n'a jamais été testée sur un Redmi 9T, ni sur aucun autre téléphone réel.**
-> C'est une préversion d'essai. Elle n'est ni stable ni validée : elle peut planter, afficher un écran noir ou un suivi de tête faux.
+> **Sur Redmi 9T, seul le démarrage de l'application a été validé. Les fonctions VR ne le sont pas encore.**
+> C'est une préversion d'essai. Elle n'est ni stable ni entièrement validée : elle peut planter, afficher un écran noir ou un suivi de tête faux.
 > Ne l'utilisez pas pour marcher avec le casque sur les yeux, et arrêtez au moindre inconfort.
 
 ## Fichiers
@@ -34,15 +34,19 @@ Détails : `addons/cardboard/documentation/INSTALLATION.md` et `API.md`.
   - l'APK est signé et **s'installe** sur un Android 11 émulé (x86_64 avec traduction ARM64) ;
   - l'archive, décompressée dans un projet Godot 4.7.2 neuf, permet un export Android debug et release.
 
-## Le lancement n'a pas pu être vérifié
+## Essai sur téléphone
+
+Le 31/12/2026, l'application a démarré sur un Redmi 9T (essai d'une compilation antérieure à cette Release, faite à partir du même code de l'application).
+
+## Dans l'émulateur
 
 Dans l'émulateur, l'application **plante au démarrage** (`SIGILL` dans le traducteur ARM `libndk_translation`).
 Une application Godot 4.7.2 minimale **sans le plugin** plante de la même façon, avec la même pile : ce plantage vient donc au moins en partie de l'émulateur.
-Il ne prouve ni que l'application fonctionne, ni qu'elle échoue sur un téléphone. **Seul l'essai sur le Redmi 9T le dira.**
+Il ne s'est pas reproduit sur le Redmi 9T.
 
 ## Ce qui n'a PAS été vérifié
 
-Sur un vrai téléphone : lancement, affichage, correction optique, suivi de tête, recentrage, bouton du casque, QR code, interruptions, fluidité, chauffe.
+Sur le Redmi 9T, restent à valider : affichage, correction optique, suivi de tête, recentrage, bouton du casque, QR code, interruptions, fluidité, chauffe.
 
 ## Limites connues
 
