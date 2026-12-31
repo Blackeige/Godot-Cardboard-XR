@@ -10,7 +10,7 @@ Chaque compilation signe l'APK avec une nouvelle clé de test : désinstallez l'
 
 ## Ajouter le plugin à votre projet
 
-1. Décompressez `godot-cardboard-addon.zip` à la racine de votre projet (cela crée `addons/cardboard/`).
+1. Téléchargez `godot-cardboard-addon.zip` depuis la page Releases du dépôt et décompressez-le à la racine de votre projet (cela crée `addons/cardboard/`).
 2. Projet > Paramètres > Extensions : activez **Godot Cardboard XR** (crée l'autoload `Cardboard`).
 3. Paramètres du projet :
    - Rendu : **Compatibility** ;

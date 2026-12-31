@@ -29,3 +29,15 @@ La démo se lance sur PC sans erreur de script (menu seulement). L'APK compile e
 | 12. Chauffe | Cadence après 30 min | |
 
 La démo écrit un journal `cardboard_test_*.csv` dans Téléchargements (sinon dans les données de l'application ; le chemin est affiché sur le menu). Envoyez-le avec vos observations.
+
+## Vérifications sur les serveurs GitHub avant la préversion
+
+| Vérification | Résultat |
+| --- | --- |
+| Installation de l'APK sur Android 11 émulé (x86_64, traduction ARM64) | Réussie |
+| Lancement dans ce même émulateur | **Échec** : `SIGILL` dans `libndk_translation` |
+| Témoin : application Godot sans le plugin | Même échec |
+| Témoin : projet neuf avec le plugin | Même échec |
+| Archive du plugin dans un projet neuf, export debug et release | Réussi |
+
+L'émulateur ne permet donc de valider aucun comportement à l'exécution. Aucun essai sur téléphone réel n'a été fait.

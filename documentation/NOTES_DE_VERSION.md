@@ -30,7 +30,15 @@ Détails : `addons/cardboard/documentation/INSTALLATION.md` et `API.md`.
 ## Ce qui a été vérifié
 
 - Sur PC : rendu des deux yeux, distorsion du SDK, entrée et sortie de VR, signaux (parties Android remplacées par des substituts).
-- Sur les serveurs GitHub : compilation, contenu et signature de l'APK, export debug et release d'un projet neuf avec le plugin, installation sur un Android 11 émulé (x86_64 avec traduction ARM64).
+- Sur les serveurs GitHub, à partir des deux fichiers publiés ici :
+  - l'APK est signé et **s'installe** sur un Android 11 émulé (x86_64 avec traduction ARM64) ;
+  - l'archive, décompressée dans un projet Godot 4.7.2 neuf, permet un export Android debug et release.
+
+## Le lancement n'a pas pu être vérifié
+
+Dans l'émulateur, l'application **plante au démarrage** (`SIGILL` dans le traducteur ARM `libndk_translation`).
+Une application Godot 4.7.2 minimale **sans le plugin** plante de la même façon, avec la même pile : ce plantage vient donc au moins en partie de l'émulateur.
+Il ne prouve ni que l'application fonctionne, ni qu'elle échoue sur un téléphone. **Seul l'essai sur le Redmi 9T le dira.**
 
 ## Ce qui n'a PAS été vérifié
 
