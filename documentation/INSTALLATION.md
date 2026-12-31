@@ -2,8 +2,8 @@
 
 ## Obtenir l'APK de démonstration (Redmi 9T)
 
-1. Sur GitHub, onglet **Actions**, ouvrez la dernière exécution « build » réussie.
-2. En bas de page, téléchargez l'artefact **godot-cardboard** (il faut être connecté à GitHub).
+1. Sur GitHub, ouvrez la page **Releases** du dépôt.
+2. Téléchargez `cardboard-demo.apk` (les préversions n'ont pas été testées sur téléphone).
 3. Décompressez-le et installez `cardboard-demo.apk` sur le téléphone (autorisez l'installation depuis cette source).
 
 Chaque compilation signe l'APK avec une nouvelle clé de test : désinstallez l'ancienne version avant d'installer la nouvelle.

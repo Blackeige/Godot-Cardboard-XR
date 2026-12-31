@@ -3,7 +3,6 @@ name: build
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -221,27 +220,29 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash tests/android/emulator.sh dist/cardboard-demo.apk
 
-  # A tag v* prepares a DRAFT pre-release with the verified files. It is
-  # published by hand after reading the check results.
+  # "Run workflow" on main publishes the pre-release, only if every check
+  # above passed on the very files that get attached.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: [android, desktop-test, reuse-test, emulator-test]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    env:
+      VERSION: v0.1.0-alpha.1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: godot-cardboard
           path: files
-      - name: Draft pre-release
+      - name: Publish the pre-release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd files/dist && sha256sum cardboard-demo.apk godot-cardboard-addon.zip)
-          gh release create "$GITHUB_REF_NAME" --draft --prerelease --verify-tag \
-            --title "$GITHUB_REF_NAME : préversion NON TESTÉE sur téléphone" \
+          gh release create "$VERSION" --prerelease --target "$GITHUB_SHA" \
+            --title "$VERSION : préversion NON TESTÉE sur Redmi 9T" \
             --notes-file documentation/NOTES_DE_VERSION.md \
             files/dist/cardboard-demo.apk files/dist/godot-cardboard-addon.zip
 

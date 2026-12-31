@@ -1,5 +1,5 @@
 > [!WARNING]
-> **Cette version n'a jamais été testée sur un Redmi 9T, ni sur aucun autre téléphone.**
+> **Cette version n'a jamais été testée sur un Redmi 9T, ni sur aucun autre téléphone réel.**
 > C'est une préversion d'essai. Elle n'est ni stable ni validée : elle peut planter, afficher un écran noir ou un suivi de tête faux.
 > Ne l'utilisez pas pour marcher avec le casque sur les yeux, et arrêtez au moindre inconfort.
 
