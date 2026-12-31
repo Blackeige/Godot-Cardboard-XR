@@ -2,6 +2,8 @@ name: build
 
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -81,8 +83,13 @@ jobs:
 
       - name: Package the addon
         run: |
-          mkdir -p dist
-          zip -qr dist/godot-cardboard-addon.zip addons/cardboard LICENSE documentation
+          # Everything lives under addons/cardboard so that unzipping at the
+          # project root adds nothing else.
+          mkdir -p dist stage/addons
+          cp -r addons/cardboard stage/addons/
+          rm -f stage/addons/cardboard/bin/.gdkeep
+          cp -r LICENSE THIRD_PARTY.md README.md documentation stage/addons/cardboard/
+          (cd stage && zip -qr ../dist/godot-cardboard-addon.zip addons)
 
       - name: Export the demo APK
         run: |
@@ -126,6 +133,8 @@ jobs:
             addons/cardboard/bin/debug/libgodot_cardboard.so > symbols.txt
           grep -q 'Java_org_godotcardboard_GodotCardboardPlugin_nativeInit' symbols.txt
           grep -q 'godot_cardboard_init' symbols.txt
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose --min-sdk-version 26 $apk
+          "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump badging $apk | grep -E "^package|sdkVersion|targetSdkVersion|native-code"
           echo "APK checks passed"
           cp $apk dist/
 
@@ -137,6 +146,96 @@ jobs:
             dist/
             export.log
             manifest.txt
+
+  # The addon zip in a new Godot project.
+  reuse-test:
+    needs: android
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@v4
+        with:
+          name: godot-cardboard
+      - name: Android SDK, Godot, export templates, keystores
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.1.0" "platform-tools" "ndk;$NDK_VERSION"
+          base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
+          curl -fsSLO $base/Godot_v$GODOT_VERSION-stable_linux.x86_64.zip
+          unzip -q Godot_v$GODOT_VERSION-stable_linux.x86_64.zip -d "$RUNNER_TEMP/godot"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v$GODOT_VERSION-stable_linux.x86_64" >> "$GITHUB_ENV"
+          curl -fsSL -o templates.tpz $base/Godot_v$GODOT_VERSION-stable_export_templates.tpz
+          dir="$HOME/.local/share/godot/export_templates/$GODOT_VERSION.stable"
+          mkdir -p "$dir"
+          unzip -q templates.tpz 'templates/android_*' 'templates/version.txt' -d tpl
+          mv tpl/templates/* "$dir/"
+          rm -rf templates.tpz tpl
+          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p "$HOME/.config/godot"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
+            "$ANDROID_HOME" "$JAVA_HOME" > "$HOME/.config/godot/editor_settings-4.7.tres"
+          for kind in DEBUG RELEASE; do
+            echo "GODOT_ANDROID_KEYSTORE_${kind}_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_${kind}_USER=androiddebugkey" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_${kind}_PASSWORD=android" >> "$GITHUB_ENV"
+          done
+      - name: Use the addon zip in a new project
+        run: bash tests/reuse/check.sh godot-cardboard-addon.zip
+
+  # Installs the very APK that would be released on an Android 13 emulator.
+  emulator-test:
+    needs: android
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: godot-cardboard
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update && sudo apt-get install -y imagemagick
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash tests/android/emulator.sh cardboard-demo.apk
+
+  # A tag v* prepares a DRAFT pre-release with the verified files. It is
+  # published by hand after reading the check results.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, desktop-test, reuse-test, emulator-test]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: godot-cardboard
+          path: files
+      - name: Draft pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd files && sha256sum cardboard-demo.apk godot-cardboard-addon.zip)
+          gh release create "$GITHUB_REF_NAME" --draft --prerelease --verify-tag \
+            --title "$GITHUB_REF_NAME : préversion NON TESTÉE sur téléphone" \
+            --notes-file documentation/NOTES_DE_VERSION.md \
+            files/cardboard-demo.apk files/godot-cardboard-addon.zip
 
   desktop-test:
     # Runs the addon and the real SDK distortion code on a desktop OpenGL ES.
